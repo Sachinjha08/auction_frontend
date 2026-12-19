@@ -4,8 +4,14 @@ import { FiCheckCircle, FiAlertCircle, FiX } from "react-icons/fi";
 
 export const money = (n) => "$" + Number(n || 0).toLocaleString("en-US");
 export const fmtDate = (d) => (d ? new Date(d).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "-");
-export const statusOf = (a) =>
-  a.status === "cancelled" ? "cancelled" : a.status === "ended" || new Date(a.endTime) < Date.now() ? "ended" : "active";
+export const statusOf = (a) => {
+  if (a.status === "cancelled") return "cancelled";
+  if (["ended", "sold"].includes(a.status)) return "ended";
+  const endTime = new Date(a.endTime).getTime();
+  return ["active", "ongoing"].includes(a.status) && Number.isFinite(endTime) && endTime > Date.now()
+    ? "active"
+    : "ended";
+};
 
 export const Reveal = ({ children, d = 0, className = "" }) => (
   <motion.div className={className} initial={{ opacity: 0, y: 34 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.55, delay: d }}>
